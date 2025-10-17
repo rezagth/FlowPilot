@@ -49,6 +49,31 @@ export default function Home() {
           >
             Read our docs
           </a>
+          <button
+            id="micButton"
+            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto"
+            onClick={async () => {
+              // Simple capture micro + envoi à /api/audio via MediaRecorder
+              if (!('MediaRecorder' in window)) {
+                alert('MediaRecorder non supporté');
+                return
+              }
+              const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+              const chunks: BlobPart[] = []
+              const rec = new MediaRecorder(stream)
+              rec.ondataavailable = (e) => chunks.push(e.data)
+              rec.start()
+              setTimeout(() => rec.stop(), 3000)
+              rec.onstop = async () => {
+                const blob = new Blob(chunks, { type: 'audio/webm' })
+                const form = new FormData()
+                form.append('file', blob, 'audio.webm')
+                const r = await fetch('/api/audio', { method: 'POST', body: form })
+                const j = await r.json()
+                alert(`Transcription: ${j.text || j.error}`)
+              }
+            }}
+          >🎙️ Dicter (3s)</button>
         </div>
       </main>
       <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">

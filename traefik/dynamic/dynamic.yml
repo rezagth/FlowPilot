@@ -1,0 +1,12 @@
+http:
+  middlewares:
+    redirect-to-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+  routers:
+    # Routers are defined via labels in docker-compose for services
+  services:
+    # Services are discovered via docker provider
+
+

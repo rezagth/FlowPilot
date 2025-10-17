@@ -1,0 +1,85 @@
+{
+  "name": "Relance facture impayée",
+  "nodes": [
+    {
+      "parameters": {
+        "cronExpression": "0 9 * * 1-5"
+      },
+      "id": "Schedule",
+      "name": "Tous les jours ouvrés 09:00",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 2,
+      "position": [200, 200]
+    },
+    {
+      "parameters": {
+        "url": "http://app:3000/api/intent/reminders",
+        "responseFormat": "json"
+      },
+      "id": "FetchReminders",
+      "name": "Récupérer factures en retard",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [500, 200]
+    },
+    {
+      "parameters": {
+        "functionCode": "return items.filter(i => i.json.status === 'overdue');"
+      },
+      "id": "FilterOverdue",
+      "name": "Filtrer en retard",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [800, 200]
+    },
+    {
+      "parameters": {
+        "url": "http://app:3000/api/notify/invoice",
+        "responseFormat": "json",
+        "options": {}
+      },
+      "id": "SendReminder",
+      "name": "Envoyer relance",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [1100, 200]
+    }
+  ],
+  "connections": {
+    "Tous les jours ouvrés 09:00": {
+      "main": [
+        [
+          {
+            "node": "Récupérer factures en retard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Récupérer factures en retard": {
+      "main": [
+        [
+          {
+            "node": "Filtrer en retard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrer en retard": {
+      "main": [
+        [
+          {
+            "node": "Envoyer relance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
+
+
